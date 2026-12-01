@@ -1,26 +1,31 @@
 # Security
 
-rift-gate 0.1 is a research reference implementation, not a hardened security product. Its known gaps are listed in [spec/boundary-contract.md](spec/boundary-contract.md#known-gaps-in-v0).
+rift-gate 0.2.0 is a research prototype. It is not a production-grade security boundary, an independently audited security product, or a certification of agent safety.
 
-## Known limitations of rift-gate 0.1
+## Supported versions
 
-**Affected:** rift-gate 0.1.0 (tag `v0.1.0`, 25 October 2026) and the current `main` branch, which has the same gate code.
+| Version | Status |
+|---|---|
+| 0.2.0 | Current research release. Reports are welcome |
+| 0.1.0 | Known weaknesses, fixed in 0.2.0 (see [README.md](README.md#known-limitations-of-rift-gate-01)). Upgrade |
 
-**rift-gate 0.1.0 should not be relied on as a production security enforcement boundary.** It is a research reference implementation. Internal testing in late October 2026 found cases where 0.1.0 allows a call that its contract says should be stopped or held:
+## Review status of 0.2.0
 
-- **Evidence freshness.** Some timestamps that do not establish a reliable evidence age are accepted as fresh, so `evidence.max_age` is not always enforced.
-- **Human escalation.** Some missing, malformed or inconsistent amount inputs cause `escalation.human_above` not to be applied, so an action above the threshold can proceed without a person.
-- **Contract validation.** `check()` does not validate the contract it is given. Some malformed contracts may be interpreted permissively. Others cause `check()` to raise an exception rather than return a hold. Callers must not treat an exception as authorization.
-- **Delegation.** The `delegation.may_grant: none` restriction is not reliably enforced by v0.1.0. Delegation restrictions must not be relied upon as an independent security boundary.
+- Development involved AI coding tools.
+- The release candidate went through successive AI reviews by two models, OpenAI GPT and Google Gemini. No human reviewer took part in those security reviews.
+- No independent human security review or external security audit has been completed.
+- Automated tests show behaviour within their tested scope. They do not establish the absence of vulnerabilities or suitability for production use.
 
-Two statements in the 0.1 documentation are therefore not accurate for 0.1.0: that errors inside the gate always hold, and (in Technical Note 001) that malformed input always holds.
+## Known limitations
 
-**Execution authority must stay outside the agent.** A rift-gate decision is advisory. A call is prevented only when the process that holds the tool credentials invokes the tool solely after the gate allows it. The agent must never hold those credentials or have any other path to the tool.
+The known limitations of 0.2.0 are listed in [CHANGELOG.md](CHANGELOG.md#known-limitations-of-020) and in [spec/boundary-contract.md](spec/boundary-contract.md#known-gaps-in-v0). A report that only restates one of them is not treated as a new vulnerability, unless the code is worse than the stated limitation.
 
-A corrected version is being tested. It has not been released, and this notice will be updated when it is.
+## Enforcement boundary
+
+rift-gate provides authorization decision logic for an external enforcement point. A rift-gate decision is advisory: a call is prevented only when the process that holds the tool credentials invokes the tool solely after the gate allows it. The agent must never hold those credentials or have any other path to the tool. Effective enforcement depends on the surrounding system integrating the library correctly, honouring its decisions and closing every other path to the tools. The library alone is not a complete authorization, isolation or agent-security system.
 
 ## Reporting a vulnerability
 
-If you find a way to get a forbidden, unverified or stale-evidence action past the gate, please report it privately through GitHub's **"Report a vulnerability"** button on this repository's **Security** tab, not as a public issue.
+If you find a way to get a forbidden, unverified, over-limit or stale-evidence action past the gate, or to make the gate or the reference harness fail open, please report it privately through GitHub's **"Report a vulnerability"** button on this repository's **Security** tab, not as a public issue.
 
 We will acknowledge reports and publish a fix and a note once one is available. A dedicated security contact address will be added here before any general (non-research) release.

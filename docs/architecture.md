@@ -31,14 +31,14 @@ flowchart LR
 
 ## What this package does and does not do
 
-| Part | In rift-gate 0.1 |
+| Part | In rift-gate 0.2 |
 |---|---|
 | Load and validate contracts | Yes (`rift_gate.load`) |
 | Boundary, evidence and escalation checks | Yes (`rift_gate.check`) |
 | Says whether an action needs a verifier | Yes (`Decision.needs_verification`) |
 | Runs the verifier | No. Bring your own; it must read state independently |
-| Executes tools | No. Call the tool only when `Decision.allowed` is true and any required verification confirmed |
-| Writes traces | Example only (`examples/demo.py`) |
+| Executes tools | No. Call the tool only when `Decision.allowed` is true and any required verification confirmed, and only the tool in `Decision.canonical_call` with a fresh `thaw()` of `Decision.canonical_args` (the arguments the gate evaluated), made after verification; the verifier gets its own copy |
+| Writes traces | Examples only (`examples/demo.py`, and the reference harness in `examples/enforcement/`) |
 | Tool-protocol adapters (e.g. MCP) | Not yet |
 
 ## Where it came from

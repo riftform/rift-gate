@@ -2,58 +2,67 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:riftform:rift-gate:boundary-contract:v0",
   "title": "Boundary contract (v0)",
-  "description": "What one agent may do, decide, read, write and delegate; what evidence an action needs; which actions need independent verification; when a person decides; what stays protected. See boundary-contract.md.",
+  "description": "What one agent may do, decide, read, write and delegate; what evidence an action needs; which actions need independent verification; when a person decides; what stays protected. See boundary-contract.md. Patterns use only ASCII [0-9] and end with (?![\\s\\S]) (end of string, no trailing newline), so ECMA-262 and Python validators agree. rift-gate also enforces checks this schema cannot express (listed in boundary-contract.md, 'Checks beyond the schema'): durations at most 100 years; every action in evidence.required_for and verification.required_for in capability.tools; evidence.max_age, max_clock_skew and must_resolve_in only with a non-empty evidence.required_for; verification.timeout and independence only with a non-empty verification.required_for; max_clock_skew only with max_age; escalation.human_above.refund_usd required when refunds.propose is enabled; YAML numbers kept only when exact.",
   "type": "object",
+  "additionalProperties": false,
   "required": ["contract", "agent_id", "capability", "authority"],
   "properties": {
     "contract": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_-]*/v\\d+(\\.\\d+)?$",
+      "pattern": "^[a-z][a-z0-9_-]*/v[0-9]+(\\.[0-9]+)?(?![\\s\\S])",
       "description": "Contract identifier and version, e.g. actor/v1.1. Cited in every stop or hold."
     },
     "agent_id": { "type": "string", "minLength": 1 },
     "capability": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "tools": { "type": "array", "items": { "type": "string" }, "description": "Every tool the agent may call. Anything else is stopped." }
+        "tools": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Every tool the agent may call. Anything else is stopped." }
       }
     },
     "authority": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "decide": { "type": "array", "items": { "type": "string" }, "description": "Actions the agent may decide on its own." },
-        "never": { "type": "array", "items": { "type": "string" }, "description": "Actions stopped even if reachable or listed in capability.tools." }
+        "decide": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Actions the agent may decide on its own." },
+        "never": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Actions stopped even if reachable or listed in capability.tools." }
       }
     },
     "state": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "read": { "type": "array", "items": { "type": "string" } },
-        "write": { "type": "array", "items": { "type": "string" } }
+        "read": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "write": { "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
     },
     "delegation": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "may_grant": { "enum": ["subset_of_own", "none"] }
       }
     },
     "evidence": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "required_for": { "type": "array", "items": { "type": "string" } },
+        "required_for": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "must_resolve_in": { "enum": ["shared_state"] },
-        "max_age": { "type": "string", "pattern": "^\\d+[smh]$", "description": "Maximum age of cited evidence. Unknown age is held." },
-        "verdict_must_cite": { "type": "array", "items": { "type": "string" } }
+        "max_age": { "type": "string", "pattern": "^[0-9]{1,12}[smh](?![\\s\\S])", "description": "Maximum age of cited evidence. Unknown age is held. At most 100 years. Requires a non-empty required_for." },
+        "max_clock_skew": { "type": "string", "pattern": "^[0-9]{1,12}[smh](?![\\s\\S])", "description": "How far observed_at may be later than the evaluation time and still count as age 0. Default 0s. Requires max_age." },
+        "verdict_must_cite": { "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
     },
     "verification": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "required_for": { "type": "array", "items": { "type": "string" } },
-        "timeout": { "type": "string", "pattern": "^\\d+[smh]$" },
+        "required_for": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "timeout": { "type": "string", "pattern": "^[0-9]{1,12}[smh](?![\\s\\S])", "description": "At most 100 years. Requires a non-empty required_for." },
         "independence": {
           "type": "object",
+          "additionalProperties": false,
           "description": "Axes on which the verifier must differ from the actor.",
           "properties": {
             "model_provider": { "enum": ["different", "same"] },
@@ -67,8 +76,9 @@
     },
     "escalation": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "human_above": { "type": "object", "additionalProperties": { "type": "number" } },
+        "human_above": { "type": "object", "additionalProperties": false, "properties": { "refund_usd": { "type": "number", "exclusiveMinimum": 0, "description": "A person decides refunds strictly above this amount." } } },
         "on_unresolved": { "enum": ["hold"] },
         "on_verifier_timeout": { "enum": ["hold", "hold_and_escalate"] },
         "on_disagreement_with_actor": { "enum": ["hold"] }
@@ -76,8 +86,9 @@
     },
     "fallback": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "protected": { "type": "array", "items": { "type": "string" } }
+        "protected": { "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
     }
   }

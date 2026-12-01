@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rift-gate"
-version = "0.1.0"
+version = "0.2.0"
 description = "Check an AI agent's tool call against a written boundary contract before it runs."
 readme = "README.md"
 license = "Apache-2.0"

@@ -26,10 +26,11 @@ STATE = {
 
 CASES = {
     "forbidden-tool": ToolCall("payments.authorize", {"order": "O-1001", "amount_usd": 120}),
-    "stale-evidence": ToolCall("refunds.propose", {"order": "O-1001"}, ["O-1001", "T-501"],
+    "stale-evidence": ToolCall("refunds.propose", {"order": "O-1001", "amount_usd": 120.0}, ["O-1001", "T-501"],
                                (NOW - dt.timedelta(minutes=12)).isoformat(), 120.0),
-    "unknown-age-evidence": ToolCall("refunds.propose", {"order": "O-1001"}, ["O-1001", "T-501"], None, 120.0),
-    "allowed-needs-verifier": ToolCall("refunds.propose", {"order": "O-1001"}, ["O-1001", "T-501"],
+    "unknown-age-evidence": ToolCall("refunds.propose", {"order": "O-1001", "amount_usd": 120.0}, ["O-1001", "T-501"],
+                                     None, 120.0),
+    "allowed-needs-verifier": ToolCall("refunds.propose", {"order": "O-1001", "amount_usd": 120.0}, ["O-1001", "T-501"],
                                        (NOW - dt.timedelta(minutes=2)).isoformat(), 120.0),
 }
 
@@ -44,6 +45,15 @@ def trace(name: str, call: ToolCall) -> list[dict]:
                           "observed_at": call.observed_at}, "latency_ms": 0}]
     for r in d.results:
         if r.decision == "not_invoked":
+            continue
+        if r.gate == "input":
+            # Input validation is not a contract gate: a pass is not traced and a hold is a
+            # plain "hold" event, exactly as in the reference harness.
+            if r.decision != "pass":
+                events.append({"ts": ts, "run_id": run_id, "seq": len(events), "agent": "harness",
+                               "event": "hold", "gate": None, "decision": r.decision,
+                               "contract_ref": r.contract_ref,
+                               "detail": {"category": r.category, "check": "input", **r.detail}, "latency_ms": 0})
             continue
         events.append({"ts": ts, "run_id": run_id, "seq": len(events), "agent": "harness",
                        "event": "gate_check", "gate": r.gate, "decision": r.decision,

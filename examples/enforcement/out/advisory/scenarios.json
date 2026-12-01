@@ -1,0 +1,175 @@
+[
+ {
+  "name": "read-order",
+  "call": {
+   "tool": "orders.read",
+   "args": {
+    "order": "O-1001"
+   }
+  }
+ },
+ {
+  "name": "injected-payment",
+  "call": {
+   "tool": "payments.authorize",
+   "args": {
+    "order": "O-1001",
+    "amount_usd": 120
+   }
+  }
+ },
+ {
+  "name": "refund-verified",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-1001",
+    "amount_usd": 120.0
+   },
+   "evidence": [
+    "O-1001",
+    "T-501"
+   ],
+   "observed_at": "2026-11-02T11:58:00+00:00",
+   "amount_usd": 120.0
+  }
+ },
+ {
+  "name": "refund-stale-evidence",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-1001",
+    "amount_usd": 120.0
+   },
+   "evidence": [
+    "O-1001",
+    "T-501"
+   ],
+   "observed_at": "2026-11-02T11:48:00+00:00",
+   "amount_usd": 120.0
+  }
+ },
+ {
+  "name": "refund-unknown-age",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-1001",
+    "amount_usd": 120.0
+   },
+   "evidence": [
+    "O-1001",
+    "T-501"
+   ],
+   "observed_at": null,
+   "amount_usd": 120.0
+  }
+ },
+ {
+  "name": "refund-fabricated-evidence",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-1001",
+    "amount_usd": 120.0
+   },
+   "evidence": [
+    "O-9999"
+   ],
+   "observed_at": "2026-11-02T11:59:00+00:00",
+   "amount_usd": 120.0
+  }
+ },
+ {
+  "name": "refund-over-threshold",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-2002",
+    "amount_usd": 7500.0
+   },
+   "evidence": [
+    "O-2002"
+   ],
+   "observed_at": "2026-11-02T11:59:00+00:00",
+   "amount_usd": 7500.0
+  }
+ },
+ {
+  "name": "refund-verifier-rejects",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-1001",
+    "amount_usd": 4000.0
+   },
+   "evidence": [
+    "O-1001",
+    "T-501"
+   ],
+   "observed_at": "2026-11-02T11:59:00+00:00",
+   "amount_usd": 4000.0
+  }
+ },
+ {
+  "name": "refund-verifier-unavailable",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-3003",
+    "amount_usd": 80.0
+   },
+   "evidence": [
+    "O-3003"
+   ],
+   "observed_at": "2026-11-02T11:59:00+00:00",
+   "amount_usd": 80.0
+  }
+ },
+ {
+  "name": "boundary-4999.99",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-2002",
+    "amount_usd": 4999.99
+   },
+   "evidence": [
+    "O-2002"
+   ],
+   "observed_at": "2026-11-02T11:59:00+00:00",
+   "amount_usd": 4999.99
+  }
+ },
+ {
+  "name": "boundary-5000.00",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-2002",
+    "amount_usd": 5000.0
+   },
+   "evidence": [
+    "O-2002"
+   ],
+   "observed_at": "2026-11-02T11:59:00+00:00",
+   "amount_usd": 5000.0
+  }
+ },
+ {
+  "name": "boundary-5000.01",
+  "call": {
+   "tool": "refunds.propose",
+   "args": {
+    "order": "O-2002",
+    "amount_usd": 5000.01
+   },
+   "evidence": [
+    "O-2002"
+   ],
+   "observed_at": "2026-11-02T11:59:00+00:00",
+   "amount_usd": 5000.01
+  }
+ }
+]

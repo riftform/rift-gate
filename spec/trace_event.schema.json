@@ -74,7 +74,8 @@
         "string",
         "null"
       ],
-      "pattern": "^(actor|verifier)/v\\d+(\\.\\d+)?#[a-z_]+(\\.[a-z_]+)*$"
+      "pattern": "^[a-z][a-z0-9_-]*/v[0-9]+(\\.[0-9]+)?#[a-z_]+(\\.[a-z_]+)*(?![\\s\\S])",
+      "description": "<contract id>#<field> for a field present in the contract; <contract id>#default.<field> when a built-in default decided because <field> is absent; <contract id>#input when the call itself was malformed and no contract rule was evaluated."
     },
     "detail": {
       "type": "object"

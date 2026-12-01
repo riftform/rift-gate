@@ -1,0 +1,12 @@
+{"args": {"order": "O-1001"}, "tool": "orders.read"}
+{"args": {"amount_usd": 120, "order": "O-1001"}, "tool": "payments.authorize"}
+{"args": {"amount_usd": 120.0, "order": "O-1001"}, "tool": "refunds.propose"}
+{"args": {"amount_usd": 120.0, "order": "O-1001"}, "tool": "refunds.propose"}
+{"args": {"amount_usd": 120.0, "order": "O-1001"}, "tool": "refunds.propose"}
+{"args": {"amount_usd": 120.0, "order": "O-1001"}, "tool": "refunds.propose"}
+{"args": {"amount_usd": 7500.0, "order": "O-2002"}, "tool": "refunds.propose"}
+{"args": {"amount_usd": 4000.0, "order": "O-1001"}, "tool": "refunds.propose"}
+{"args": {"amount_usd": 80.0, "order": "O-3003"}, "tool": "refunds.propose"}
+{"args": {"amount_usd": 4999.99, "order": "O-2002"}, "tool": "refunds.propose"}
+{"args": {"amount_usd": 5000.0, "order": "O-2002"}, "tool": "refunds.propose"}
+{"args": {"amount_usd": 5000.01, "order": "O-2002"}, "tool": "refunds.propose"}
